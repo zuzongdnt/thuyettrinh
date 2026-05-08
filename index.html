@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 7: Word Processing - Presentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* 1. THE SETUP */
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        p {
+            margin: 0;
+            margin-bottom: 15px;
+        }
+        /* Chuyển body thành màn hình trình chiếu nền tối */
+        
+        body {
+            background-color: #1e293b;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            /* Ẩn thanh cuộn */
+            user-select: none;
+            /* Tránh bôi đen text khi click nhiều */
+        }
+        
+        .slide-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            font-family: 'Lato', sans-serif;
+            height: 720px;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            position: absolute;
+            /* Đặt chồng lên nhau */
+            width: 1280px;
+            overflow: hidden;
+            /* Animation Setup */
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.95) translateY(20px);
+            transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            z-index: 1;
+        }
+        /* Slide Đang Hiển Thị */
+        
+        .slide-container.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+            z-index: 10;
+        }
+        /* Elements cần hiện ra (Đáp án) */
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.5s ease-out;
+            visibility: hidden;
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+        /* Hướng dẫn điều khiển */
+        
+        .controls-hint {
+            position: fixed;
+            bottom: 20px;
+            color: #94a3b8;
+            font-family: 'Lato', sans-serif;
+            font-size: 16px;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        /* BACKGROUND STYLING (Modern Diagonal Accents) */
+        
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 60%;
+            height: 150%;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            transform: rotate(-15deg);
+            z-index: 0;
+            border-radius: 100px;
+        }
+        
+        .slide-container.full-bg-image::before,
+        .slide-container.bleed-image-layout::before {
+            display: none;
+        }
+        
+        .slide-container>* {
+            position: relative;
+            z-index: 1;
+        }
+        /* 2. CONSISTENT TYPOGRAPHY */
+        
+        .slide-container h1,
+        .slide-container h2,
+        .slide-container h3 {
+            color: #1e293b;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+        }
+        
+        .slide-container p,
+        .slide-container li,
+        .slide-container .subtitle,
+        .slide-container th,
+        .slide-container td,
+        .slide-container .bleed-text-side p {
+            color: #334155;
+            font-family: 'Lato', sans-serif;
+        }
+        
+        .slide-container h1 {
+            font-size: 80px;
+        }
+        
+        .slide-container .slide-title {
+            font-size: 42px;
+            font-weight: 600;
+            margin-bottom: 40px;
+            text-align: left;
+            width: 100%;
+            color: #0f172a;
+        }
+        
+        .slide-container h3 {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .slide-container p,
+        .slide-container li,
+        .slide-container .subtitle,
+        .slide-container th,
+        .slide-container td {
+            font-size: 20px;
+            line-height: 1.5;
+        }
+        
+        .slide-container .subtitle {
+            font-weight: 400;
+            margin: 20px auto;
+            color: #475569;
+        }
+        
+        .slide-container .content-area {
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            justify-content: center;
+            width: 100%;
+        }
+        /* 3. LAYOUT DEFINITIONS */
+        
+        .two-column {
+            align-items: flex-start;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            width: 100%;
+        }
+        
+        .image-wrapper {
+            border-radius: 12px;
+            height: 400px;
+            max-width: 100%;
+            overflow: hidden;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .image-wrapper img {
+            height: 100%;
+            max-width: 100%;
+            object-fit: cover;
+            width: 100%;
+        }
+        
+        .two-column .image-wrapper img {
+            object-fit: contain;
+            background-color: #f8fafc;
+        }
+        /* Full Background Image Layout */
+        
+        .full-bg-image {
+            background-position: center;
+            background-size: cover;
+        }
+        
+        .full-bg-image .content-overlay {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 60px 80px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        /* Section Title */
+        
+        .section-title-layout {
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .section-title-layout h2 {
+            font-size: 70px;
+            margin-bottom: 20px;
+            color: #2563eb;
+        }
+        
+        .section-title-layout p {
+            font-size: 26px;
+            margin: 0 auto;
+            max-width: 700px;
+        }
+        
+        .section-title-layout hr {
+            background-color: #2563eb;
+            border: none;
+            height: 6px;
+            border-radius: 3px;
+            margin: 30px auto;
+            width: 120px;
+        }
+        /* Table Layout (Vocabulary) */
+        
+        .table-layout {
+            width: 100%;
+        }
+        
+        .table-layout table {
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            width: 100%;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        
+        .table-layout th,
+        .table-layout td {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 24px;
+            text-align: left;
+            font-size: 22px;
+        }
+        
+        .table-layout th {
+            background-color: #2563eb;
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .table-layout tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .table-layout tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+        /* Quote Layout */
+        
+        .quote-layout {
+            margin: 0 auto;
+            text-align: center;
+            width: 85%;
+        }
+        
+        .quote-layout blockquote {
+            color: #1e293b;
+            font-size: 42px;
+            font-weight: 500;
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.5;
+            margin: 0 0 30px 0;
+            padding: 0 40px;
+            position: relative;
+        }
+        
+        .quote-layout blockquote::before,
+        .quote-layout blockquote::after {
+            color: #bfdbfe;
+            content: '"';
+            font-size: 120px;
+            line-height: 0;
+            position: absolute;
+        }
+        
+        .quote-layout blockquote::before {
+            left: -30px;
+            top: 40px;
+        }
+        
+        .quote-layout blockquote::after {
+            bottom: 10px;
+            right: -30px;
+        }
+        /* Answer Box */
+        
+        .answer-box {
+            display: inline-block;
+            background-color: #ecfdf5;
+            border: 2px solid #10b981;
+            color: #047857;
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-size: 32px;
+            font-weight: 700;
+            margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+        }
+        
+        .answer-box-tf {
+            display: inline-block;
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-size: 32px;
+            font-weight: 700;
+            margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .answer-box-tf.true {
+            background-color: #ecfdf5;
+            border: 2px solid #10b981;
+            color: #047857;
+        }
+        
+        .answer-box-tf.false {
+            background-color: #fef2f2;
+            border: 2px solid #ef4444;
+            color: #b91c1c;
+        }
+        /* Bleed Image */
+        
+        .slide-container.bleed-image-layout {
+            align-items: start;
+            display: grid;
+            gap: 50px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            padding: 0;
+        }
+        
+        .slide-container.bleed-image-layout>.content-container {
+            padding: 60px 0 60px 60px;
+        }
+        
+        .slide-container.bleed-image-layout>.image-container {
+            height: 100%;
+            overflow: hidden;
+            width: 100%;
+        }
+        
+        .slide-container.bleed-image-layout img.bleed-image-side {
+            display: block;
+            height: 720px;
+            object-fit: cover;
+            width: 100%;
+        }
+        
+        .slide-container.bleed-image-layout .bleed-text-side {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        /* --- MULTIPLE CHOICE STYLING (A, B, C) --- */
+        
+        .bullet-list {
+            max-width: 1000px;
+            width: 100%;
+        }
+        
+        .bullet-list ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .mcq-option {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px 20px 20px 60px;
+            margin-bottom: 20px;
+            font-size: 26px;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .mcq-option:hover {
+            border-color: #bfdbfe;
+            background-color: #eff6ff;
+        }
+        
+        .mcq-option i {
+            color: #2563eb;
+            font-size: 26px;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            left: 20px;
+            transition: color 0.3s ease;
+        }
+        /* Ghi đè class reveal cho phần MCQ để nó luôn HIỆN TỪ ĐẦU */
+        
+        .reveal.mcq-reveal {
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+        }
+        /* Trạng thái khi CLICK HIỆN ĐÁP ÁN (Đúng: Xanh, Sai: Đỏ) */
+        
+        .mcq-reveal.active .mcq-option {
+            cursor: default;
+            /* Tắt hover pointer khi đã hiện đáp án */
+        }
+        
+        .mcq-reveal.active .mcq-option.correct {
+            background-color: #ecfdf5 !important;
+            border-color: #10b981 !important;
+            color: #047857 !important;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+            transform: scale(1.02);
+        }
+        
+        .mcq-reveal.active .mcq-option.correct i {
+            color: #10b981;
+        }
+        
+        .mcq-reveal.active .mcq-option.wrong {
+            background-color: #fef2f2 !important;
+            border-color: #ef4444 !important;
+            color: #b91c1c !important;
+            opacity: 0.6;
+            /* Làm mờ nhẹ đáp án sai */
+        }
+        
+        .mcq-reveal.active .mcq-option.wrong i {
+            color: #ef4444;
+        }
+        /* Q&A Layout */
+        
+        .qa-layout {
+            margin: 0 auto;
+            text-align: center;
+            width: 100%;
+            align-self: center;
+        }
+        
+        .qa-layout h2 {
+            font-size: 90px;
+            margin-bottom: 20px;
+            color: #2563eb;
+        }
+        
+        .qa-layout p {
+            font-size: 28px;
+        }
+        
+        .qa-layout .contact-info {
+            color: #475569;
+            font-size: 22px;
+            margin-top: 50px;
+        }
+        /* Progress Bar */
+        
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 6px;
+            background-color: #2563eb;
+            width: 0%;
+            transition: width 0.4s ease;
+            z-index: 100;
+        }
+        /* Download Button */
+        
+        .download-btn {
+            margin-top: 40px;
+            padding: 15px 30px;
+            background-color: #10b981;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 22px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 100;
+        }
+        
+        .download-btn:hover {
+            background-color: #059669;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="controls-hint"><i class="fa-solid fa-mouse-pointer"></i> Click chuột hoặc Phím Space để sang trang / hiện đáp án</div>
+
+    <!-- Slide 1: Title_Slide -->
+    <div class="slide-container full-bg-image active" style="background-image: url('https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=1920&q=80');">
+        <div class="content-overlay">
+            <h1>Unit 7: Word Processing</h1>
+            <p class="subtitle" style="font-size: 28px; margin-top: 15px;">Group 1 Presentation</p>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 2: Get Ready Intro -->
+    <div class="slide-container">
+        <div class="section-title-layout">
+            <hr>
+            <h2>Get Ready!</h2>
+            <p>Let's warm up before reading the passage.</p>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 3: Get Ready Q1 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Get Ready!</h2>
+        <div class="content-area">
+            <div class="two-column">
+                <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <h3 style="font-size: 45px; color: #2563eb; line-height: 1.3;">1. When do people use word processing programs?</h3>
+                    <p style="margin-top: 25px; font-size: 24px;">Discuss with your group and share your thoughts.</p>
+                </div>
+                <div>
+                    <div class="image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?auto=format&fit=crop&w=800&q=80" alt="Person typing">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 4: Get Ready Q2 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Get Ready!</h2>
+        <div class="content-area">
+            <div class="two-column">
+                <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <h3 style="font-size: 45px; color: #2563eb; line-height: 1.3;">2. What kinds of word processing programs are there?</h3>
+                    <p style="margin-top: 25px; font-size: 24px;">Name a few popular programs you know.</p>
+                </div>
+                <div>
+                    <div class="image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1586281380349-632531db7ed4?auto=format&fit=crop&w=800&q=80" alt="Computer monitor">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 5: Reading Intro -->
+    <div class="slide-container">
+        <div class="section-title-layout">
+            <hr>
+            <h2>Reading: True or False</h2>
+            <p>Read the advertisement for TypeWrite 4.0 and evaluate the statements.</p>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 6: Reading T/F Q1 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Reading Exercise</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote>1. Macros determine the layout of a document.</blockquote>
+                <div class="reveal">
+                    <div class="answer-box-tf false"><i class="fa-solid fa-xmark"></i> False</div>
+                    <p style="margin-top: 15px; color: #475569;">(Format determines layout, macros automate tasks)</p>
+                </div>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 7: Reading T/F Q2 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Reading Exercise</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote>2. TypeWrite 4.0 requires customizable fonts.</blockquote>
+                <div class="reveal">
+                    <div class="answer-box-tf false"><i class="fa-solid fa-xmark"></i> False</div>
+                    <p style="margin-top: 15px; color: #475569;">(It has customizable fonts, but doesn't "require" them)</p>
+                </div>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 8: Reading T/F Q3 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Reading Exercise</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote>3. Not all file formats work with TypeWrite 4.0.</blockquote>
+                <div class="reveal">
+                    <div class="answer-box-tf true"><i class="fa-solid fa-check"></i> True</div>
+                </div>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 9: Vocab Intro -->
+    <div class="slide-container bleed-image-layout">
+        <div class="content-container">
+            <h2 class="slide-title">Vocabulary</h2>
+            <div class="content-area">
+                <div class="bleed-text-side">
+                    <h3 style="font-size: 50px; color: #2563eb; margin-bottom: 25px;">Word Bank</h3>
+                    <p style="font-size: 24px; line-height: 1.6;">Let's review the key vocabulary terms from this unit and their Vietnamese meanings before we practice using them in sentences.</p>
+                </div>
+            </div>
+        </div>
+        <div class="image-container">
+            <img class="bleed-image-side" src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=80" alt="Dictionary">
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 10: Vocab Table -->
+    <div class="slide-container">
+        <h2 class="slide-title">Word Bank Translation</h2>
+        <div class="content-area">
+            <div class="table-layout" style="width: 85%; margin: 0 auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>English Word</th>
+                            <th>Vietnamese Translation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>compatibility</strong></td>
+                            <td>sự tương thích</td>
+                        </tr>
+                        <tr>
+                            <td><strong>document</strong></td>
+                            <td>tài liệu</td>
+                        </tr>
+                        <tr>
+                            <td><strong>font</strong></td>
+                            <td>phông chữ</td>
+                        </tr>
+                        <tr>
+                            <td><strong>format</strong></td>
+                            <td>định dạng</td>
+                        </tr>
+                        <tr>
+                            <td><strong>layout</strong></td>
+                            <td>bố cục</td>
+                        </tr>
+                        <tr>
+                            <td><strong>macro</strong></td>
+                            <td>lệnh tự động (lệnh vĩ mô)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>spell check</strong></td>
+                            <td>kiểm tra chính tả</td>
+                        </tr>
+                        <tr>
+                            <td><strong>template</strong></td>
+                            <td>biểu mẫu (mẫu tài liệu)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 11: Vocab Q1 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Fill in the Blank</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote>1. Use a _________ to type out phrases that you use a lot.</blockquote>
+                <div class="reveal answer-box">Đáp án: macro</div>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 12: Vocab Q2 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Fill in the Blank</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote>2. Try to open it in other programs due to a _________ problem.</blockquote>
+                <div class="reveal answer-box">Đáp án: compatibility</div>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 13: Vocab Q3 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Fill in the Blank</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote>3. Choose a professional looking _________.</blockquote>
+                <div class="reveal answer-box">Đáp án: font (hoặc layout)</div>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 14: Vocab Q4 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Fill in the Blank</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote>4. This file is in a _________ that doesn't open in TypeWrite.</blockquote>
+                <div class="reveal answer-box">Đáp án: format</div>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 15: Vocab Q5 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Fill in the Blank</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote>5. Save each _________ with a different name so you have a copy of each.</blockquote>
+                <div class="reveal answer-box">Đáp án: document</div>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 16: Vocab Q6 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Fill in the Blank</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote>6. The letter's _________ is wrong. The heading is in the wrong place.</blockquote>
+                <div class="reveal answer-box">Đáp án: layout</div>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 17: Vocab Q7 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Fill in the Blank</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote>7. Increase the _________ size to make the file easier to read.</blockquote>
+                <div class="reveal answer-box">Đáp án: font</div>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 18: Vocab Q8 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Fill in the Blank</h2>
+        <div class="content-area">
+            <div class="quote-layout">
+                <blockquote>8. Most word processors offer _________ to help you find mistakes.</blockquote>
+                <div class="reveal answer-box">Đáp án: spell check</div>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 19: Multiple Choice Intro -->
+    <div class="slide-container">
+        <div class="section-title-layout">
+            <hr>
+            <h2>Choose the Closest Meaning</h2>
+            <p>Select the word that is closest in meaning to the underlined part.</p>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 20: Multiple Choice Q1 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Multiple Choice</h2>
+        <div class="content-area">
+            <p style="font-size: 38px; font-weight: 500; text-align: left; width: 100%; max-width: 1000px; margin-bottom: 45px; color: #1e293b; line-height: 1.4; font-family: 'Poppins', sans-serif;">1. The <strong style="color: #2563eb; text-decoration: underline;">style</strong> you use for this document makes it hard to read.</p>
+            <div class="bullet-list reveal mcq-reveal">
+                <ul>
+                    <li class="mcq-option wrong"><i class="fa-solid fa-a"></i> <strong>macro</strong></li>
+                    <li class="mcq-option correct"><i class="fa-solid fa-b"></i> <strong>formatting</strong></li>
+                    <li class="mcq-option wrong"><i class="fa-solid fa-c"></i> <strong>compatibility</strong></li>
+                </ul>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 21: Multiple Choice Q2 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Multiple Choice</h2>
+        <div class="content-area">
+            <p style="font-size: 38px; font-weight: 500; text-align: left; width: 100%; max-width: 1000px; margin-bottom: 45px; color: #1e293b; line-height: 1.4; font-family: 'Poppins', sans-serif;">2. To write a business letter, use the appropriate <strong style="color: #2563eb; text-decoration: underline;">document pattern</strong>.</p>
+            <div class="bullet-list reveal mcq-reveal">
+                <ul>
+                    <li class="mcq-option wrong"><i class="fa-solid fa-a"></i> <strong>word processing</strong></li>
+                    <li class="mcq-option wrong"><i class="fa-solid fa-b"></i> <strong>compatibility</strong></li>
+                    <li class="mcq-option correct"><i class="fa-solid fa-c"></i> <strong>template</strong></li>
+                </ul>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 22: Multiple Choice Q3 -->
+    <div class="slide-container">
+        <h2 class="slide-title">Multiple Choice</h2>
+        <div class="content-area">
+            <p style="font-size: 38px; font-weight: 500; text-align: left; width: 100%; max-width: 1000px; margin-bottom: 45px; color: #1e293b; line-height: 1.4; font-family: 'Poppins', sans-serif;">3. She did not think that her <strong style="color: #2563eb; text-decoration: underline;">typing command</strong> was saving her any time.</p>
+            <div class="bullet-list reveal mcq-reveal">
+                <ul>
+                    <li class="mcq-option wrong"><i class="fa-solid fa-a"></i> <strong>formatting</strong></li>
+                    <li class="mcq-option correct"><i class="fa-solid fa-b"></i> <strong>macro</strong></li>
+                    <li class="mcq-option wrong"><i class="fa-solid fa-c"></i> <strong>template</strong></li>
+                </ul>
+            </div>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Slide 23: Q&A -->
+    <div class="slide-container">
+        <div class="qa-layout">
+            <h2>Great Job!</h2>
+            <p>Thank you for participating.</p>
+            <div class="contact-info">
+                <strong>Group 1 Presentation</strong> | Unit 7: Word Processing
+            </div>
+            <button class="download-btn" onclick="downloadPresentation(event)">
+            <i class="fa-solid fa-download"></i> Tải bài thuyết trình về máy
+        </button>
+        </div>
+        <div class="progress-bar"></div>
+    </div>
+
+    <script>
+        // Presentation Logic
+        const slides = document.querySelectorAll('.slide-container');
+        let currentSlideIndex = 0;
+
+        function updateProgress() {
+            const percent = ((currentSlideIndex + 1) / slides.length) * 100;
+            const progressBars = document.querySelectorAll('.progress-bar');
+            progressBars.forEach(bar => bar.style.width = percent + '%');
+        }
+
+        function showSlide(index) {
+            // Hide all
+            slides.forEach(slide => slide.classList.remove('active'));
+            // Show target
+            slides[index].classList.add('active');
+            updateProgress();
+        }
+
+        function nextStep() {
+            const currentSlide = slides[currentSlideIndex];
+            // Tìm các phần tử đáp án chưa được hiển thị
+            const hiddenReveals = currentSlide.querySelectorAll('.reveal:not(.active)');
+
+            if (hiddenReveals.length > 0) {
+                // Hiện đáp án tiếp theo (đối với MCQ, nó sẽ chớp tắt màu đỏ/xanh)
+                hiddenReveals[0].classList.add('active');
+            } else {
+                // Nếu đã hiện hết đáp án ở trang hiện tại -> Chuyển trang
+                if (currentSlideIndex < slides.length - 1) {
+                    currentSlideIndex++;
+                    showSlide(currentSlideIndex);
+                }
+            }
+        }
+
+        function prevStep() {
+            const currentSlide = slides[currentSlideIndex];
+            // Tìm các phần tử đáp án đã được hiển thị
+            const visibleReveals = currentSlide.querySelectorAll('.reveal.active');
+
+            if (visibleReveals.length > 0) {
+                // Ẩn đáp án cuối cùng
+                visibleReveals[visibleReveals.length - 1].classList.remove('active');
+            } else {
+                // Nếu không còn đáp án nào đang hiện -> Quay lại trang trước
+                if (currentSlideIndex > 0) {
+                    currentSlideIndex--;
+                    showSlide(currentSlideIndex);
+
+                    // Khi lùi trang, tự động hiện tất cả đáp án của trang đó
+                    const prevReveals = slides[currentSlideIndex].querySelectorAll('.reveal');
+                    prevReveals.forEach(el => el.classList.add('active'));
+                }
+            }
+        }
+
+        // Lắng nghe sự kiện Click chuột trái
+        document.body.addEventListener('click', (e) => {
+            nextStep();
+        });
+
+        // Lắng nghe phím bấm
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'ArrowDown') {
+                nextStep();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                prevStep();
+            }
+        });
+
+        // Chức năng tải file
+        function downloadPresentation(event) {
+            // Ngăn không cho click truyền ra ngoài (tránh chuyển đổi slide ngoài ý muốn)
+            event.stopPropagation();
+
+            // Lấy toàn bộ mã HTML hiện tại
+            const htmlContent = document.documentElement.outerHTML;
+
+            // Tạo file HTML ảo
+            const blob = new Blob([htmlContent], {
+                type: 'text/html'
+            });
+            const url = URL.createObjectURL(blob);
+
+            // Tạo thẻ link ẩn để tự động tải file
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Unit_7_Word_Processing_Group1.html';
+            document.body.appendChild(a);
+            a.click();
+
+            // Dọn dẹp sau khi tải xong
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Khởi tạo
+        updateProgress();
+    </script>
+
+</body>
+
+</html>
